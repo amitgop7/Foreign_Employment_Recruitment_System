@@ -1,0 +1,171 @@
+<?php
+require_once __DIR__ . '/../includes/init.php';
+require_login('applicant');
+
+$uid = current_user_id();
+$errors = [];
+
+$userStmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+$userStmt->execute([$uid]);
+$user = $userStmt->fetch();
+
+$profStmt = $pdo->prepare("SELECT * FROM applicants WHERE user_id = ?");
+$profStmt->execute([$uid]);
+$profile = $profStmt->fetch();
+if (!$profile) {
+    $pdo->prepare("INSERT INTO applicants (user_id) VALUES (?)")->execute([$uid]);
+    $profStmt->execute([$uid]);
+    $profile = $profStmt->fetch();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+
+    $name = trim($_POST['name'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $dob = $_POST['date_of_birth'] ?: null;
+    $gender = $_POST['gender'] ?: null;
+    $address = trim($_POST['address'] ?? '');
+    $province = trim($_POST['province'] ?? '');
+    $district = trim($_POST['district'] ?? '');
+    $municipality = trim($_POST['municipality'] ?? '');
+    $education = trim($_POST['education'] ?? '');
+    $experience = trim($_POST['experience'] ?? '');
+    $skills = trim($_POST['skills'] ?? '');
+    $passportNo = trim($_POST['passport_number'] ?? '');
+    $passportExp = $_POST['passport_expiry'] ?: null;
+
+    if ($name === '') $errors[] = 'Full name is required.';
+
+    $photoPath = $profile['profile_photo'];
+    if (!empty($_FILES['profile_photo']['name'])) {
+        $err = null;
+        $uploaded = handle_upload('profile_photo', 'photo', ALLOWED_IMG_TYPES, $err);
+        if ($uploaded) $photoPath = $uploaded;
+        elseif ($err) $errors[] = 'Profile photo: ' . $err;
+    }
+
+    if (!$errors) {
+        $pdo->prepare("UPDATE users SET name = ?, phone = ? WHERE id = ?")->execute([$name, $phone, $uid]);
+
+        $stmt = $pdo->prepare("UPDATE applicants SET date_of_birth=?, gender=?, address=?, province=?, district=?,
+            municipality=?, education=?, experience=?, skills=?, passport_number=?, passport_expiry=?, profile_photo=?
+            WHERE user_id = ?");
+        $stmt->execute([$dob, $gender, $address, $province, $district, $municipality, $education, $experience,
+            $skills, $passportNo, $passportExp, $photoPath, $uid]);
+
+        $_SESSION['name'] = $name;
+        set_flash('success', 'Profile updated successfully.');
+        redirect(BASE_URL . 'applicant/profile.php');
+    }
+}
+
+$pageTitle = 'My Profile';
+$activeMenu = 'profile';
+include __DIR__ . '/../includes/dash_head.php';
+?>
+
+<?php if ($errors): ?>
+  <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div>
+<?php endif; ?>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form method="POST" enctype="multipart/form-data">
+      <?= csrf_field() ?>
+
+      <div class="d-flex align-items-center gap-4 mb-4">
+        <?php if ($profile['profile_photo']): ?>
+          <img src="<?= UPLOAD_URL . e($profile['profile_photo']) ?>" class="rounded-circle" style="width:90px;height:90px;object-fit:cover" alt="">
+        <?php else: ?>
+          <div class="avatar-circle-lg"><?= e(strtoupper(substr($user['name'],0,1))) ?></div>
+        <?php endif; ?>
+        <div>
+          <label class="form-label small fw-semibold">Update Profile Photo</label>
+          <input type="file" name="profile_photo" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+      </div>
+
+      <h6 class="fw-bold border-bottom pb-2 mb-3">Personal Information</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small">Full Name</label>
+          <input type="text" name="name" class="form-control" value="<?= e($user['name']) ?>" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small">Email</label>
+          <input type="email" class="form-control" value="<?= e($user['email']) ?>" disabled>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small">Phone Number</label>
+          <input type="text" name="phone" class="form-control" value="<?= e($user['phone']) ?>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Date of Birth</label>
+          <input type="date" name="date_of_birth" class="form-control" value="<?= e($profile['date_of_birth']) ?>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Gender</label>
+          <select name="gender" class="form-select">
+            <option value="">Select</option>
+            <?php foreach (['Male','Female','Other'] as $g): ?>
+              <option value="<?= $g ?>" <?= $profile['gender']===$g?'selected':'' ?>><?= $g ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      </div>
+
+      <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Address</h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small">Province</label>
+          <input type="text" name="province" class="form-control" value="<?= e($profile['province']) ?>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">District</label>
+          <input type="text" name="district" class="form-control" value="<?= e($profile['district']) ?>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Municipality</label>
+          <input type="text" name="municipality" class="form-control" value="<?= e($profile['municipality']) ?>">
+        </div>
+        <div class="col-12">
+          <label class="form-label small">Full Address</label>
+          <input type="text" name="address" class="form-control" value="<?= e($profile['address']) ?>">
+        </div>
+      </div>
+
+      <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Education, Skills &amp; Experience</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small">Highest Qualification</label>
+          <input type="text" name="education" class="form-control" placeholder="e.g. SEE Passed, Bachelor Degree" value="<?= e($profile['education']) ?>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small">Skills</label>
+          <input type="text" name="skills" class="form-control" placeholder="e.g. Welding, Driving, Housekeeping" value="<?= e($profile['skills']) ?>">
+        </div>
+        <div class="col-12">
+          <label class="form-label small">Work Experience</label>
+          <textarea name="experience" class="form-control" rows="3" placeholder="Describe your previous employment"><?= e($profile['experience']) ?></textarea>
+        </div>
+      </div>
+
+      <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Passport Information</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small">Passport Number</label>
+          <input type="text" name="passport_number" class="form-control" value="<?= e($profile['passport_number']) ?>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small">Passport Expiry Date</label>
+          <input type="date" name="passport_expiry" class="form-control" value="<?= e($profile['passport_expiry']) ?>">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4 mt-4"><i class="bi bi-save"></i> Save Profile</button>
+    </form>
+  </div>
+</div>
+
+<?php include __DIR__ . '/../includes/dash_foot.php'; ?>
