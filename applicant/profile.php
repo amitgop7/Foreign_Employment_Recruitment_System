@@ -55,6 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $skills, $passportNo, $passportExp, $photoPath, $uid]);
 
         $_SESSION['name'] = $name;
+
+        if (!empty($_SESSION['apply_return_url'])) {
+          $returnUrl = $_SESSION['apply_return_url'];
+          unset($_SESSION['apply_return_url']);
+          set_flash('success', 'Profile updated successfully. You can now continue your application.');
+          redirect($returnUrl);
+        }
+
         set_flash('success', 'Profile updated successfully.');
         redirect(BASE_URL . 'applicant/profile.php');
     }

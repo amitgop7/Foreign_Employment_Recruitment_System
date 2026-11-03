@@ -37,7 +37,7 @@ include __DIR__ . '/../includes/dash_head.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <p class="text-muted mb-0"><?= count($vacancies) ?> vacancy(ies) posted</p>
+  <p class="text-muted mb-0"><?= count($vacancies) ?> vacancies posted</p>
   <a href="<?= BASE_URL ?>recruiter/add-vacancy.php" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Vacancy</a>
 </div>
 
@@ -62,6 +62,14 @@ include __DIR__ . '/../includes/dash_head.php';
               <td><span class="badge bg-<?= status_badge_class($v['status']) ?>"><?= e(ucfirst($v['status'])) ?></span></td>
               <td>
                 <div class="d-flex gap-1 flex-wrap">
+
+                
+                <a href="<?= BASE_URL ?>recruiter/ranked_candidates.php?vacancy_id=<?= (int)$v['id'] ?>"
+                  class="btn btn-sm btn-outline-primary"
+                  title="Rank Candidates">
+                    <i class="bi bi-people"></i>
+                </a>
+
                   <a href="<?= BASE_URL ?>recruiter/edit-vacancy.php?id=<?= $v['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
                   <?php if ($v['status'] !== 'published'): ?>
                     <form method="POST" class="d-inline"><?= csrf_field() ?>

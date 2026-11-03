@@ -27,17 +27,29 @@ $profStmt = $pdo->prepare("SELECT * FROM applicants WHERE user_id = ?");
 $profStmt->execute([current_user_id()]);
 $profile = $profStmt->fetch();
 
-$profileComplete = $profile
-    && !empty($profile['date_of_birth'])
-    && !empty($profile['gender'])
-    && !empty($profile['address'])
-    && !empty($profile['education'])
-    && !empty($profile['skills'])
-    && !empty($profile['passport_number'])
-    && !empty($profile['passport_expiry']);
+$userStmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+$userStmt->execute([current_user_id()]);
+$user = $userStmt->fetch();
+
+$missingFields = [];
+
+if (empty($user['phone'])) $missingFields[] = 'Phone Number';
+if (empty($profile['date_of_birth'])) $missingFields[] = 'Date of Birth';
+if (empty($profile['gender'])) $missingFields[] = 'Gender';
+if (empty($profile['address'])) $missingFields[] = 'Address';
+if (empty($profile['province'])) $missingFields[] = 'Province';
+if (empty($profile['district'])) $missingFields[] = 'District';
+if (empty($profile['municipality'])) $missingFields[] = 'Municipality';
+if (empty($profile['education'])) $missingFields[] = 'Qualification';
+if (empty($profile['skills'])) $missingFields[] = 'Skills';
+if (empty($profile['passport_number'])) $missingFields[] = 'Passport Number';
+if (empty($profile['passport_expiry'])) $missingFields[] = 'Passport Expiry';
+
+$profileComplete = empty($missingFields);
 
 if (!$profileComplete) {
-    set_flash('error', 'Please complete your profile before applying for a vacancy.');
+    $_SESSION['apply_return_url'] = BASE_URL . 'apply.php?vacancy_id=' . $vacancyId;
+    set_flash('error', 'Please complete these profile fields: ' . implode(', ', $missingFields));
     redirect(BASE_URL . 'applicant/profile.php');
 }
 
@@ -64,17 +76,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'experience_cert' => 'Experience Certificate',
         ];
         foreach ($docTypes as $field => $label) {
-            $err = null;
-            $allowed = $field === 'photo' ? ALLOWED_IMG_TYPES : ALLOWED_DOC_TYPES;
-            $path = handle_upload($field, 'other', $allowed, $err);
-            if ($path) {
-                $ins = $pdo->prepare("INSERT INTO documents (applicant_id, application_id, document_type, file_path, original_name)
-                                       VALUES (?, ?, ?, ?, ?)");
-                $ins->execute([current_user_id(), $applicationId, $label, $path, $_FILES[$field]['name'] ?? null]);
-            } elseif ($err) {
-                $errors[] = "$label: $err";
-            }
-        }
+    if (empty($_FILES[$field]['name']) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+        $errors[] = "$label is required.";
+        continue;
+    }
+
+    $err = null;
+    $allowed = $field === 'photo' ? ALLOWED_IMG_TYPES : ALLOWED_DOC_TYPES;
+    $path = handle_upload($field, 'other', $allowed, $err);
+
+    if ($path) {
+        $ins = $pdo->prepare("INSERT INTO documents (applicant_id, application_id, document_type, file_path, original_name)
+                               VALUES (?, ?, ?, ?, ?)");
+        $ins->execute([
+            current_user_id(),
+            $applicationId,
+            $label,
+            $path,
+            $_FILES[$field]['name'] ?? null
+        ]);
+    } elseif ($err) {
+        $errors[] = "$label: $err";
+    }
+}
 
         if ($errors) {
             $pdo->rollBack();

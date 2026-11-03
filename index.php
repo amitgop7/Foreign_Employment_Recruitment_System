@@ -1,4 +1,6 @@
 <?php
+
+
 require_once __DIR__ . '/includes/init.php';
 
 // Featured vacancies (latest 6 published)

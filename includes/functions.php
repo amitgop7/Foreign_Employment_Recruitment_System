@@ -269,3 +269,223 @@ function process_application_updates($pdo, $applicationId, $applicantUserId, $jo
 
     return false;
 }
+
+
+// ---------- Job and applicant matching algorithm ----------
+
+/**
+ * Convert text into a consistent format for comparison.
+ */
+function matching_normalize_text($text) {
+    $text = strtolower(trim((string) $text));
+    $text = preg_replace('/[^a-z0-9]+/', ' ', $text);
+    return trim(preg_replace('/\s+/', ' ', $text));
+}
+
+/**
+ * Compare a required phrase with the applicant's information.
+ * Returns a similarity score from 0 to 100.
+ */
+function matching_text_similarity($required, $provided) {
+    $required = matching_normalize_text($required);
+    $provided = matching_normalize_text($provided);
+
+    if ($required === '' || $provided === '') {
+        return 0;
+    }
+
+    if (strpos($provided, $required) !== false) {
+        return 100;
+    }
+
+    $requiredWords = array_unique(explode(' ', $required));
+    $providedWords = array_unique(explode(' ', $provided));
+
+    $matchedWords = count(array_intersect($requiredWords, $providedWords));
+
+    return round(($matchedWords / count($requiredWords)) * 100, 2);
+}
+
+/**
+ * Compare the required skills with the applicant's skills.
+ */
+function matching_skills_score($requiredSkills, $applicantSkills) {
+    $requiredSkills = array_filter(
+        preg_split('/[,;\r\n|]+/', (string) $requiredSkills)
+    );
+
+    if (empty($requiredSkills)) {
+        return null;
+    }
+
+    $applicantSkills = trim((string) $applicantSkills);
+
+    if ($applicantSkills === '') {
+        return 0;
+    }
+
+    $totalScore = 0;
+
+    foreach ($requiredSkills as $skill) {
+        $totalScore += matching_text_similarity($skill, $applicantSkills);
+    }
+
+    return round($totalScore / count($requiredSkills), 2);
+}
+
+/**
+ * Compare the applicant's education with the job qualification.
+ */
+function matching_education_score($requiredEducation, $applicantEducation) {
+
+    $required = matching_normalize_text($requiredEducation);
+    $applicant = matching_normalize_text($applicantEducation);
+
+    if ($required === '') {
+        return null;
+    }
+
+    if ($applicant === '') {
+        return 0;
+    }
+
+    // Education levels, from lowest to highest.
+    $educationLevels = [
+        'below see' => 0,
+        'below slc' => 0,
+        'see' => 1,
+        'slc' => 1,
+        'plus two' => 2,
+        'intermediate' => 2,
+        'bachelor' => 3,
+        'master' => 4,
+        'phd' => 5
+    ];
+
+    $requiredLevel = null;
+    $applicantLevel = null;
+
+    foreach ($educationLevels as $level => $rank) {
+
+        if (strpos($required, $level) !== false) {
+            $requiredLevel = $rank;
+            break;
+        }
+    }
+
+    foreach ($educationLevels as $level => $rank) {
+
+        if (strpos($applicant, $level) !== false) {
+            $applicantLevel = $rank;
+            break;
+        }
+    }
+
+    if ($requiredLevel !== null && $applicantLevel !== null) {
+
+        return $applicantLevel >= $requiredLevel ? 100 : 0;
+    }
+
+    return matching_text_similarity(
+        $requiredEducation,
+        $applicantEducation
+    );
+}
+
+
+/**
+ * Extract the first stated number of years from experience text.
+ */
+function matching_extract_years($experience) {
+    if (preg_match('/(\d+(?:\.\d+)?)/', (string) $experience, $matches)) {
+        return (float) $matches[1];
+    }
+
+    return null;
+}
+
+/**
+ * Compare required experience with the applicant's experience.
+ */
+function matching_experience_score($requiredExperience, $applicantExperience) {
+    if (trim((string) $requiredExperience) === '') {
+        return null;
+    }
+
+    $requiredYears = matching_extract_years($requiredExperience);
+    $applicantYears = matching_extract_years($applicantExperience);
+
+    if ($requiredYears === null || $requiredYears <= 0) {
+        return matching_text_similarity(
+            $requiredExperience,
+            $applicantExperience
+        );
+    }
+
+    if ($applicantYears === null) {
+        return 0;
+    }
+
+    return round(min(($applicantYears / $requiredYears) * 100, 100), 2);
+}
+
+/**
+ * Calculate the overall match between an applicant and a vacancy.
+ *
+ * Weights:
+ * Experience = 50%
+ * Skills     = 35%
+ * Education  = 15%
+ * 
+ * Requirements that are not specified by the vacancy are excluded.
+ */
+
+
+function calculate_job_match_score($applicant, $vacancy) {
+    $components = [
+        'skills' => [
+            'score' => matching_skills_score(
+                $vacancy['skills'] ?? '',
+                $applicant['skills'] ?? ''
+            ),
+            'weight' => 35
+        ],
+        'education' => [
+            'score' => matching_education_score(
+                $vacancy['qualification'] ?? '',
+                $applicant['education'] ?? ''
+            ),
+            'weight' => 15
+        ],
+        'experience' => [
+            'score' => matching_experience_score(
+                $vacancy['experience'] ?? '',
+                $applicant['experience'] ?? ''
+            ),
+            'weight' => 50
+        ]
+    ];
+
+    $weightedScore = 0;
+    $totalWeight = 0;
+
+    foreach ($components as $component) {
+        if ($component['score'] !== null) {
+            $weightedScore += $component['score'] * $component['weight'];
+            $totalWeight += $component['weight'];
+        }
+    }
+
+    $overallScore = $totalWeight > 0
+        ? round($weightedScore / $totalWeight, 2)
+        : null;
+
+    return [
+        'overall_score' => $overallScore,
+        'skills_score' => $components['skills']['score'],
+        'education_score' => $components['education']['score'],
+        'experience_score' => $components['experience']['score']
+    ];
+}
+
+
