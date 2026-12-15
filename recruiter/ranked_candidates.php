@@ -31,6 +31,8 @@ $applicantStmt = $pdo->prepare("
         u.email,
         u.phone,
         ap.education,
+        ap.experience,
+        ap.skills,
         a.job_experience,
         a.job_skills
     FROM applications a
