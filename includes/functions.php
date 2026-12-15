@@ -277,13 +277,13 @@ function get_available_skills(PDO $pdo) {
 }
 
 function save_skill_selection(PDO $pdo, $selectedSkills, $newSkill = '') {
-    $newSkill = trim((string) $newSkill);
+    $newSkill = is_string($newSkill) ? trim($newSkill) : '';
     if ($newSkill !== '') {
         $stmt = $pdo->prepare("INSERT IGNORE INTO skills (name) VALUES (?)");
         $stmt->execute([$newSkill]);
     }
 
-    $selectedSkills = is_array($selectedSkills) ? $selectedSkills : [];
+    $selectedSkills = is_array($selectedSkills) ? array_filter($selectedSkills, 'is_string') : [];
     if ($newSkill !== '') $selectedSkills[] = $newSkill;
     $selectedSkills = array_values(array_unique(array_filter(array_map('trim', $selectedSkills))));
 
