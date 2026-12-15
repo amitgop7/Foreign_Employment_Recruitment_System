@@ -79,7 +79,17 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
   </div>
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Skills</label>
-    <input type="text" name="skills" class="form-control" value="<?= $get('skills') ?>">
+    <?php
+      $selectedSkillNames = array_filter(array_map('trim', explode(',', (string) ($vac['skills'] ?? ''))));
+      $skillOptions = array_unique(array_merge($availableSkills ?? [], $selectedSkillNames));
+    ?>
+    <select name="skills[]" class="form-select" multiple size="5">
+      <?php foreach ($skillOptions as $skill): ?>
+        <option value="<?= e($skill) ?>" <?= in_array($skill, $selectedSkillNames, true) ? 'selected' : '' ?>><?= e($skill) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <small class="text-muted">Hold Ctrl (Windows) to select multiple skills. Add a new skill below to make it available for future vacancies and applications.</small>
+    <input type="text" name="new_skill" class="form-control mt-2" placeholder="Add a new skill (optional)">
   </div>
 
   <div class="col-12">
