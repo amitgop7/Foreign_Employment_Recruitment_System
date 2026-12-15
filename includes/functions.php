@@ -348,8 +348,8 @@ function matching_education_score($requiredEducation, $applicantEducation) {
 
     $educationLevels = [
         'below see' => 0, 'below slc' => 0,
-        'see slc' => 1, 'see' => 1, 'slc' => 1,
-        'plus two intermediate' => 2, 'plus two' => 2, 'intermediate' => 2,
+        'see slc' => 1, 'see passed' => 1, 'see' => 1, 'slc' => 1,
+        'plus two intermediate' => 2, '2 intermediate' => 2, 'plus two' => 2, 'intermediate' => 2,
         'bachelor degree' => 3, 'bachelor' => 3,
         'master' => 4, 'phd' => 5
     ];
