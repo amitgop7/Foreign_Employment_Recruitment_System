@@ -62,11 +62,20 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
 
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Qualification</label>
-    <input type="text" name="qualification" class="form-control" value="<?= $get('qualification') ?>">
+    <select name="qualification" class="form-select">
+      <option value="">No minimum qualification specified</option>
+      <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
+        <option value="<?= e($qualification) ?>" <?= ($vac['qualification'] ?? '') === $qualification ? 'selected' : '' ?>><?= e($qualification) ?></option>
+      <?php endforeach; ?>
+    </select>
   </div>
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Experience</label>
-    <input type="text" name="experience" class="form-control" placeholder="e.g. 2 years" value="<?= $get('experience') ?>">
+    <select name="experience" class="form-select">
+      <?php foreach (['' => 'No minimum experience', 'Fresher' => 'Fresher (No experience)', 'Less than 1 year' => 'Less than 1 year', '1–2 years' => '1–2 years', '3–5 years' => '3–5 years', 'More than 5 years' => 'More than 5 years'] as $value => $label): ?>
+        <option value="<?= e($value) ?>" <?= ($vac['experience'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
   </div>
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Skills</label>
