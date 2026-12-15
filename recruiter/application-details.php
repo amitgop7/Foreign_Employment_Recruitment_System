@@ -64,6 +64,8 @@ include __DIR__ . '/../includes/dash_head.php';
           <div class="col-md-6 mb-1"><i class="bi bi-telephone text-primary"></i> <?= e($application['phone'] ?: '-') ?></div>
           <div class="col-md-6 mb-1"><i class="bi bi-mortarboard text-primary"></i> <?= e($applicantProf['education'] ?? '-') ?: '-' ?></div>
           <div class="col-md-6 mb-1"><i class="bi bi-award text-primary"></i> <?= e($applicantProf['skills'] ?? '-') ?: '-' ?></div>
+          <div class="col-md-6 mb-1"><i class="bi bi-briefcase text-primary"></i> Job-specific experience: <?= e($application['job_experience'] ?? 'Not provided (legacy application)') ?></div>
+          <div class="col-md-6 mb-1"><i class="bi bi-tools text-primary"></i> Job-specific skills: <?= e($application['job_skills'] ?? 'Not provided (legacy application)') ?: '-' ?></div>
           <div class="col-md-6 mb-1"><i class="bi bi-geo-alt text-primary"></i> <?= e(trim(($applicantProf['district'] ?? '') . ', ' . ($applicantProf['province'] ?? ''), ', ')) ?: '-' ?></div>
           <div class="col-md-6 mb-1"><i class="bi bi-calendar text-primary"></i> Applied: <?= date('d M Y', strtotime($application['application_date'])) ?></div>
         </div>
