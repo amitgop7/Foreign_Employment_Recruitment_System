@@ -271,6 +271,29 @@ function process_application_updates($pdo, $applicationId, $applicantUserId, $jo
 }
 
 
+// ---------- Reusable job skills ----------
+function get_available_skills(PDO $pdo) {
+    return $pdo->query("SELECT name FROM skills ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function save_skill_selection(PDO $pdo, $selectedSkills, $newSkill = '') {
+    $newSkill = trim((string) $newSkill);
+    if ($newSkill !== '') {
+        $stmt = $pdo->prepare("INSERT IGNORE INTO skills (name) VALUES (?)");
+        $stmt->execute([$newSkill]);
+    }
+
+    $selectedSkills = is_array($selectedSkills) ? $selectedSkills : [];
+    if ($newSkill !== '') $selectedSkills[] = $newSkill;
+    $selectedSkills = array_values(array_unique(array_filter(array_map('trim', $selectedSkills))));
+
+    if (!$selectedSkills) return '';
+    $placeholders = implode(',', array_fill(0, count($selectedSkills), '?'));
+    $stmt = $pdo->prepare("SELECT name FROM skills WHERE name IN ($placeholders) ORDER BY name");
+    $stmt->execute($selectedSkills);
+    return implode(', ', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
 // ---------- Job and applicant matching algorithm ----------
 
 function matching_normalize_text($text) {
