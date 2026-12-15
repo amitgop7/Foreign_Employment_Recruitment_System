@@ -14,6 +14,8 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], $_POST['new_skill'] ?? '');
+
     $data = [
         'job_title' => trim($_POST['job_title'] ?? ''),
         'country' => trim($_POST['country'] ?? ''),
@@ -25,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'employment_type' => $_POST['employment_type'] ?? 'Full-Time',
         'qualification' => trim($_POST['qualification'] ?? ''),
         'experience' => trim($_POST['experience'] ?? ''),
-        'skills' => trim($_POST['skills'] ?? ''),
+        'skills' => $selectedSkills,
         'description' => trim($_POST['description'] ?? ''),
         'requirements' => trim($_POST['requirements'] ?? ''),
         'working_hours' => trim($_POST['working_hours'] ?? ''),
@@ -72,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $employers = $pdo->query("SELECT * FROM employers ORDER BY company_name")->fetchAll();
+$availableSkills = get_available_skills($pdo);
 
 $pageTitle = 'Edit Vacancy';
 $activeMenu = 'vacancies';
