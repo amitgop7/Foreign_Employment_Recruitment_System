@@ -8,7 +8,9 @@ $vac = ['currency' => 'USD', 'employment_type' => 'Full-Time', 'gender_requireme
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
-    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], $_POST['new_skill'] ?? '');
+    $newSkillInput = is_string($_POST['new_skill'] ?? null) ? trim($_POST['new_skill']) : '';
+    if (strlen($newSkillInput) > 100) $errors[] = 'A skill name must be 100 characters or fewer.';
+    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], strlen($newSkillInput) <= 100 ? $newSkillInput : '');
 
     $vac = [
         'job_title' => trim($_POST['job_title'] ?? ''),
