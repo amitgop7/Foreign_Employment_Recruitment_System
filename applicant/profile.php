@@ -152,7 +152,7 @@ include __DIR__ . '/../includes/dash_head.php';
           <select name="education" class="form-select" required>
             <option value="">Select highest qualification</option>
             <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
-              <option value="<?= e($qualification) ?>" <?= ($profile['education'] ?? '') === $qualification ? 'selected' : '' ?>><?= e($qualification) ?></option>
+              <option value="<?= e($qualification) ?>" <?= ($qualification === 'Below SEE' && in_array(($profile['education'] ?? ''), ['Below SEE', 'Below SEE / SLC'], true)) || ($qualification === 'SEE / SLC' && in_array(($profile['education'] ?? ''), ['SEE / SLC', 'SEE Passed', 'SEE', 'SLC'], true)) || ($qualification === 'Plus Two / Intermediate' && in_array(($profile['education'] ?? ''), ['Plus Two / Intermediate', '+2 / Intermediate', 'Plus Two', 'Intermediate'], true)) || ($qualification === 'Bachelor Degree' && in_array(($profile['education'] ?? ''), ['Bachelor Degree', 'Bachelor'], true)) || ($qualification === 'Technical/Vocational Certificate' && in_array(($profile['education'] ?? ''), ['Technical/Vocational Certificate'], true)) ? 'selected' : '' ?>><?= e($qualification) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
