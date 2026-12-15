@@ -54,15 +54,24 @@ if (!$profileComplete) {
 }
 
 $errors = [];
+$availableSkills = get_available_skills($pdo);
+$experienceOptions = ['Fresher', 'Less than 1 year', '1–2 years', '3–5 years', 'More than 5 years'];
+$jobExperience = $_POST['job_experience'] ?? '';
+$jobSkills = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    if (!in_array($jobExperience, $experienceOptions, true)) {
+        $errors[] = 'Please select your experience for this job.';
+    }
+    $jobSkills = save_skill_selection($pdo, $_POST['job_skills'] ?? []);
+    if (!$errors) {
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare("INSERT INTO applications (applicant_id, vacancy_id, status, current_stage)
-                                VALUES (?, ?, 'submitted', 'Application Submitted')");
-        $stmt->execute([current_user_id(), $vacancyId]);
+        $stmt = $pdo->prepare("INSERT INTO applications (applicant_id, vacancy_id, job_experience, job_skills, status, current_stage)
+                                VALUES (?, ?, ?, ?, 'submitted', 'Application Submitted')");
+        $stmt->execute([current_user_id(), $vacancyId, $jobExperience, $jobSkills]);
         $applicationId = $pdo->lastInsertId();
 
         ensure_stage_rows($pdo, $applicationId);
@@ -111,8 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(BASE_URL . 'applicant/tracking.php?id=' . $applicationId);
         }
     } catch (Exception $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) $pdo->rollBack();
         $errors[] = 'Something went wrong while submitting your application. Please try again.';
+    }
     }
 }
 
@@ -152,6 +162,29 @@ include __DIR__ . '/includes/header.php';
           <form method="POST" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <input type="hidden" name="vacancy_id" value="<?= $vacancyId ?>">
+
+            <h6 class="fw-bold mb-3">Job-specific Information</h6>
+            <p class="text-muted small">Your answers here are used to assess your suitability for this particular vacancy.</p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Your experience in this job field *</label>
+                <select name="job_experience" class="form-select" required>
+                  <option value="">Select experience</option>
+                  <?php foreach ($experienceOptions as $option): ?>
+                    <option value="<?= e($option) ?>" <?= $jobExperience === $option ? 'selected' : '' ?>><?= e($option) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Skills relevant to this job</label>
+                <select name="job_skills[]" class="form-select" multiple size="5">
+                  <?php foreach ($availableSkills as $skill): ?>
+                    <option value="<?= e($skill) ?>" <?= in_array($skill, array_map('trim', explode(',', $jobSkills)), true) ? 'selected' : '' ?>><?= e($skill) ?></option>
+                  <?php endforeach; ?>
+                </select>
+                <small class="text-muted">Hold Ctrl (Windows) to select multiple skills.</small>
+              </div>
+            </div>
 
             <h6 class="fw-bold mb-3">Upload Recruitment Documents</h6>
             <p class="text-muted small">PDF, JPG or PNG only. Max 5MB per file. All documents are kept private and
