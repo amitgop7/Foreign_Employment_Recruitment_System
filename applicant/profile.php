@@ -29,7 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $province = trim($_POST['province'] ?? '');
     $district = trim($_POST['district'] ?? '');
     $municipality = trim($_POST['municipality'] ?? '');
+    $educationOptions = ['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'];
     $education = trim($_POST['education'] ?? '');
+    if (!in_array($education, $educationOptions, true)) $errors[] = 'Please select a valid highest qualification.';
     $experience = trim($_POST['experience'] ?? '');
     $skills = trim($_POST['skills'] ?? '');
     $passportNo = trim($_POST['passport_number'] ?? '');
@@ -147,7 +149,12 @@ include __DIR__ . '/../includes/dash_head.php';
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label small">Highest Qualification</label>
-          <input type="text" name="education" class="form-control" placeholder="e.g. SEE Passed, Bachelor Degree" value="<?= e($profile['education']) ?>">
+          <select name="education" class="form-select" required>
+            <option value="">Select highest qualification</option>
+            <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
+              <option value="<?= e($qualification) ?>" <?= ($profile['education'] ?? '') === $qualification ? 'selected' : '' ?>><?= e($qualification) ?></option>
+            <?php endforeach; ?>
+          </select>
         </div>
         <div class="col-md-6">
           <label class="form-label small">Skills</label>
