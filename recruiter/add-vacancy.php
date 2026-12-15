@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $newSkillInput = is_string($_POST['new_skill'] ?? null) ? trim($_POST['new_skill']) : '';
     if (strlen($newSkillInput) > 100) $errors[] = 'A skill name must be 100 characters or fewer.';
-    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], strlen($newSkillInput) <= 100 ? $newSkillInput : '');
+    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], strlen($newSkillInput) <= 100 ? $newSkillInput : '', true);
 
     $vac = [
         'job_title' => trim($_POST['job_title'] ?? ''),
