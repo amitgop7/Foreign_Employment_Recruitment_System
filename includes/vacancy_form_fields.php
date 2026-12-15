@@ -65,7 +65,7 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
     <select name="qualification" class="form-select">
       <option value="">No minimum qualification specified</option>
       <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
-        <option value="<?= e($qualification) ?>" <?= ($vac['qualification'] ?? '') === $qualification ? 'selected' : '' ?>><?= e($qualification) ?></option>
+        <option value="<?= e($qualification) ?>" <?= ((($qualification === 'Below SEE') && in_array(($vac['qualification'] ?? ''), ['Below SEE', 'Below SEE / SLC'], true)) || (($qualification === 'SEE / SLC') && in_array(($vac['qualification'] ?? ''), ['SEE / SLC', 'SEE Passed', 'SEE', 'SLC'], true)) || (($qualification === 'Plus Two / Intermediate') && in_array(($vac['qualification'] ?? ''), ['Plus Two / Intermediate', '+2 / Intermediate', 'Plus Two', 'Intermediate'], true)) || (($qualification === 'Bachelor Degree') && in_array(($vac['qualification'] ?? ''), ['Bachelor Degree', 'Bachelor'], true)) || (($qualification === 'Technical/Vocational Certificate') && ($vac['qualification'] ?? '') === 'Technical/Vocational Certificate')) ? 'selected' : '' ?>><?= e($qualification) ?></option>
       <?php endforeach; ?>
     </select>
   </div>
@@ -73,7 +73,7 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
     <label class="form-label small fw-semibold">Required Experience</label>
     <select name="experience" class="form-select">
       <?php foreach (['' => 'No minimum experience', 'Fresher' => 'Fresher (No experience)', 'Less than 1 year' => 'Less than 1 year', '1–2 years' => '1–2 years', '3–5 years' => '3–5 years', 'More than 5 years' => 'More than 5 years'] as $value => $label): ?>
-        <option value="<?= e($value) ?>" <?= ($vac['experience'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+        <option value="<?= e($value) ?>" <?= ((($value === '1–2 years') && in_array(($vac['experience'] ?? ''), ['1–2 years', '1-2 years', '1 year', '2 years'], true)) || (($value === '3–5 years') && in_array(($vac['experience'] ?? ''), ['3–5 years', '3-5 years', '3 years'], true)) || (($value === 'More than 5 years') && in_array(($vac['experience'] ?? ''), ['More than 5 years', '5+ years'], true)) || (($value === 'Fresher') && in_array(($vac['experience'] ?? ''), ['Fresher', 'No experience'], true)) || (($value === 'Less than 1 year') && ($vac['experience'] ?? '') === 'Less than 1 year') || ($value === '' && empty($vac['experience']))) ? 'selected' : '' ?>><?= e($label) ?></option>
       <?php endforeach; ?>
     </select>
   </div>
