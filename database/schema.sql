@@ -108,12 +108,29 @@ CREATE TABLE vacancies (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- REUSABLE SKILLS (shared by vacancy requirements and applications)
+-- ---------------------------------------------------------------------
+CREATE TABLE skills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO skills (name) VALUES
+('Construction'), ('Masonry'), ('Housekeeping'), ('Cleaning'), ('Laundry'),
+('Customer Service'), ('Food Serving'), ('Inventory Management'),
+('Stock Management'), ('Team Leadership'), ('Security'),
+('Physical Fitness'), ('Alertness'), ('Welding');
+
+-- ---------------------------------------------------------------------
 -- APPLICATIONS
 -- ---------------------------------------------------------------------
 CREATE TABLE applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     applicant_id INT NOT NULL,
     vacancy_id INT NOT NULL,
+    job_experience VARCHAR(50) DEFAULT NULL,
+    job_skills TEXT DEFAULT NULL,
     application_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ENUM('submitted','under_review','selected','rejected','processing','completed') NOT NULL DEFAULT 'submitted',
     current_stage VARCHAR(50) NOT NULL DEFAULT 'Application Submitted',
@@ -220,42 +237,42 @@ INSERT INTO vacancies (recruiter_id, employer_id, job_title, country, category, 
     employment_type, qualification, experience, skills, description, requirements, working_hours, overtime,
     accommodation, food, transportation, contract_duration, age_requirement, gender_requirement, status, deadline) VALUES
 (2, 1, 'Construction Worker', 'Qatar', 'Construction', 25, 1200.00, 'QAR', 'Full-Time',
- 'Below SEE / SLC', '1-2 years', 'General construction, masonry',
+ 'Below SEE', '1–2 years', 'Construction, Masonry',
  'Al-Rayyan Construction is hiring general construction workers for a major infrastructure project in Doha.',
  'Must pass medical exam. No criminal record. Willing to relocate.',
  '8 hours/day, 6 days/week', 'Paid overtime as per company policy',
  'Free company accommodation', 'Free meals provided', 'Free transportation to site',
  '2 years (renewable)', '20-40 years', 'Male', 'published', DATE_ADD(CURDATE(), INTERVAL 45 DAY)),
 (2, 2, 'Housekeeping Staff', 'Saudi Arabia', 'Hospitality', 15, 1500.00, 'SAR', 'Full-Time',
- 'SEE Passed', '1 year', 'Cleaning, laundry, housekeeping',
+ 'SEE / SLC', '1–2 years', 'Cleaning, Laundry, Housekeeping',
  'Gulf Facilities Management seeks housekeeping staff for corporate offices in Riyadh.',
  'Basic English communication preferred. Medical fitness required.',
  '8 hours/day, 6 days/week', 'As per Saudi labor law',
  'Free shared accommodation', 'Free meals provided', 'Free transportation',
  '2 years (renewable)', '21-38 years', 'Female', 'published', DATE_ADD(CURDATE(), INTERVAL 30 DAY)),
 (2, 3, 'Hotel Waiter/Waitress', 'UAE', 'Hospitality', 10, 1800.00, 'AED', 'Full-Time',
- '+2 / Intermediate', '2 years', 'Customer service, F&B service',
+ 'Plus Two / Intermediate', '1–2 years', 'Customer Service, Food Serving',
  'Emirates Hospitality Group is hiring experienced waitstaff for 5-star hotels in Dubai.',
  'Prior hotel experience required. Good communication skills.',
  '9 hours/day, 6 days/week', 'Paid overtime',
  'Free company accommodation', 'Free meals provided', 'Free transportation',
  '2 years (renewable)', '21-35 years', 'Any', 'published', DATE_ADD(CURDATE(), INTERVAL 60 DAY)),
 (2, 4, 'Warehouse Supervisor', 'Kuwait', 'Logistics', 5, 350.00, 'KWD', 'Full-Time',
- 'Bachelor Degree', '3-5 years', 'Inventory management, team leadership, MS Excel',
+ 'Bachelor Degree', '3–5 years', 'Inventory Management, Stock Management, Team Leadership',
  'Kuwait Gulf Trading Co. requires an experienced warehouse supervisor to oversee daily logistics operations.',
  'Prior supervisory experience mandatory. Valid driving license preferred.',
  '9 hours/day, 6 days/week', 'As per company policy',
  'Accommodation allowance provided', 'Food allowance provided', 'Company transportation',
  '2 years (renewable)', '25-45 years', 'Any', 'published', DATE_ADD(CURDATE(), INTERVAL 40 DAY)),
 (2, 5, 'Security Guard', 'Bahrain', 'Security', 20, 150.00, 'BHD', 'Full-Time',
- 'SEE Passed', '1-2 years', 'Physical fitness, alertness, basic English',
+ 'SEE / SLC', '1–2 years', 'Security, Physical Fitness, Alertness',
  'Bahrain Logistics Co. is looking for security guards for warehouse and facility protection.',
  'Prior security or army/police background preferred.',
  '12 hours/day (shift based)', 'Paid overtime',
  'Free company accommodation', 'Free meals provided', 'Free transportation',
  '2 years (renewable)', '22-40 years', 'Male', 'published', DATE_ADD(CURDATE(), INTERVAL 25 DAY)),
 (2, 6, 'Welder', 'Oman', 'Skilled Labour', 12, 220.00, 'OMR', 'Full-Time',
- 'Technical/Vocational Certificate', '3 years', 'Arc welding, MIG/TIG welding, blueprint reading',
+ 'Technical/Vocational Certificate', '3–5 years', 'Welding',
  'Oman Steel Industries requires certified welders for its steel fabrication plant in Muscat.',
  'Welding certificate/trade test required. Must pass skill test.',
  '8 hours/day, 6 days/week', 'Paid overtime',
