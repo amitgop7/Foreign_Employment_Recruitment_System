@@ -41,7 +41,7 @@ if (empty($profile['province'])) $missingFields[] = 'Province';
 if (empty($profile['district'])) $missingFields[] = 'District';
 if (empty($profile['municipality'])) $missingFields[] = 'Municipality';
 if (empty($profile['education'])) $missingFields[] = 'Qualification';
-if (empty($profile['skills'])) $missingFields[] = 'Skills';
+// Job-specific skills are collected on the application form, not required in the general profile.
 if (empty($profile['passport_number'])) $missingFields[] = 'Passport Number';
 if (empty($profile['passport_expiry'])) $missingFields[] = 'Passport Expiry';
 
