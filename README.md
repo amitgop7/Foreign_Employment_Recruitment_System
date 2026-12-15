@@ -39,9 +39,13 @@ journey from **Application → SHRAM → Medical → Orientation → Work Permit
    This will automatically:
    - Create the `foreign_employment_system` database
    - Create all required tables (users, applicants, recruiters, employers, vacancies,
-     applications, application_stages, flights, documents, notifications)
+     applications, skills, application_stages, flights, documents, notifications)
    - Insert a default Administrator account, a sample Recruiter account, 6 Gulf-country
      employers, and 6 sample published vacancies so you can test the system immediately.
+
+   **If you already have an existing project database**, do not import the full schema again.
+   Instead, open phpMyAdmin, select `foreign_employment_system`, open the **Import** tab,
+   and run `database/migrations/2026_12_15_job_specific_matching.sql` once.
 
 4. **Check database configuration**
    Open `config/db.php` and confirm the credentials match your MySQL setup
@@ -111,18 +115,19 @@ journey from **Application → SHRAM → Medical → Orientation → Work Permit
 
 - **Authentication**: registration, login, logout, `password_hash()`, session-based
   role authorization (applicant / recruiter / admin), CSRF-protected forms.
-- **Applicant module**: profile (personal info, education, skills, experience, passport,
+- **Applicant module**: profile (personal info, education, general skills, experience, passport,
   photo), job search & multi-field filtering, online application with document upload,
   duplicate-application prevention.
 - **Application Tracking**: a full visual timeline covering Application Submitted → SHRAM
   → Medical → Orientation → Work Permit → Contract Paper → E-Visa → Flight, with
   per-stage status, date, remarks and document, and a live progress bar.
-- **Recruiter module**: vacancy CRUD (create/edit/publish/close/delete), applicant review,
+- **Recruiter module**: vacancy CRUD (create/edit/publish/close/delete), selectable qualifications, experience bands and reusable skills, applicant review,
   recruitment-stage updates, dashboard statistics.
 - **Admin module**: manage all users (applicants/recruiters/admins), employers, vacancies
   (approve/reject/close/delete), all applications, full recruitment-stage & flight
   management, and a Reports page with Chart.js visualizations (by country, status, month,
   job position).
+- **Candidate matching**: job-specific applicant skills and experience, reusable recruiter-managed skills, and weighted candidate ranking (experience 50%, skills 35%, education 15%).
 - **Notifications**: an in-app notification bell that fires whenever an application status
   or recruitment stage changes.
 - **Security**: PDO prepared statements throughout, CSRF tokens on every form, secure file
