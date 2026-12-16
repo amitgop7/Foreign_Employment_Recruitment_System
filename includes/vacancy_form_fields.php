@@ -83,14 +83,80 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
       $selectedSkillNames = array_filter(array_map('trim', explode(',', (string) ($vac['skills'] ?? ''))));
       $skillOptions = array_unique(array_merge($availableSkills ?? [], $selectedSkillNames));
     ?>
-    <select name="skills[]" class="form-select" multiple size="5">
-      <?php foreach ($skillOptions as $skill): ?>
-        <option value="<?= e($skill) ?>" <?= in_array($skill, $selectedSkillNames, true) ? 'selected' : '' ?>><?= e($skill) ?></option>
+    <div class="border rounded p-3" style="max-height: 190px; overflow-y: auto;" id="vacancy-skill-options">
+      <?php foreach ($skillOptions as $index => $skill): ?>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="skills[]" id="vacancy-skill-<?= (int) $index ?>" value="<?= e($skill) ?>" <?= in_array($skill, $selectedSkillNames, true) ? 'checked' : '' ?>>
+          <label class="form-check-label" for="vacancy-skill-<?= (int) $index ?>"><?= e($skill) ?></label>
+        </div>
       <?php endforeach; ?>
-    </select>
-    <small class="text-muted">Hold Ctrl (Windows) to select multiple skills. Add a new skill below to make it available for future vacancies and applications.</small>
-    <input type="text" name="new_skill" class="form-control mt-2" placeholder="Add a new skill (optional)">
+    </div>
+    <small class="text-muted d-block mt-1">Tick all skills required for this vacancy.</small>
+    <label class="form-label small fw-semibold mt-2" for="new-vacancy-skill">Add a skill</label>
+    <div class="input-group">
+      <input type="text" id="new-vacancy-skill" class="form-control" maxlength="100" placeholder="Type a skill and press Enter">
+      <button type="button" class="btn btn-outline-primary" id="add-vacancy-skill">Add</button>
+    </div>
+    <small class="text-muted">New skills are added to this list and saved for future vacancies when you save the form.</small>
+    <div class="small text-danger mt-1" id="vacancy-skill-error" role="status"></div>
   </div>
+
+  <script>
+  (() => {
+    const input = document.getElementById('new-vacancy-skill');
+    const addButton = document.getElementById('add-vacancy-skill');
+    const list = document.getElementById('vacancy-skill-options');
+    const error = document.getElementById('vacancy-skill-error');
+    if (!input || !addButton || !list) return;
+
+    const addSkill = () => {
+      const name = input.value.trim();
+      error.textContent = '';
+      if (!name) return;
+      if (name.length > 100) {
+        error.textContent = 'A skill name must be 100 characters or fewer.';
+        return;
+      }
+
+      const existing = Array.from(list.querySelectorAll('input[type="checkbox"]'))
+        .find(checkbox => checkbox.value.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.checked = true;
+        input.value = '';
+        input.focus();
+        return;
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'form-check';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'form-check-input';
+      checkbox.name = 'skills[]';
+      checkbox.value = name;
+      checkbox.id = 'vacancy-skill-new-' + Date.now();
+      checkbox.checked = true;
+
+      const label = document.createElement('label');
+      label.className = 'form-check-label';
+      label.htmlFor = checkbox.id;
+      label.textContent = name;
+
+      wrapper.append(checkbox, label);
+      list.appendChild(wrapper);
+      input.value = '';
+      input.focus();
+    };
+
+    addButton.addEventListener('click', addSkill);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addSkill();
+      }
+    });
+  })();
+  </script>
 
   <div class="col-12">
     <label class="form-label small fw-semibold">Job Description</label>
