@@ -177,12 +177,15 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Skills relevant to this job</label>
-                <select name="job_skills[]" class="form-select" multiple size="5">
-                  <?php foreach ($availableSkills as $skill): ?>
-                    <option value="<?= e($skill) ?>" <?= in_array($skill, array_map('trim', explode(',', $jobSkills)), true) ? 'selected' : '' ?>><?= e($skill) ?></option>
+                <div class="border rounded p-3" style="max-height: 190px; overflow-y: auto;">
+                  <?php foreach ($availableSkills as $index => $skill): ?>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="job_skills[]" id="job-skill-<?= (int) $index ?>" value="<?= e($skill) ?>" <?= in_array($skill, array_map('trim', explode(',', $jobSkills)), true) ? 'checked' : '' ?>>
+                      <label class="form-check-label" for="job-skill-<?= (int) $index ?>"><?= e($skill) ?></label>
+                    </div>
                   <?php endforeach; ?>
-                </select>
-                <small class="text-muted">Hold Ctrl (Windows) to select multiple skills.</small>
+                </div>
+                <small class="text-muted">Tick all skills you have that are relevant to this job.</small>
               </div>
             </div>
 
