@@ -192,9 +192,6 @@ include __DIR__ . '/../includes/dash_head.php';
           <label class="form-label small">Work Experience</label>
           <select name="experience" class="form-select">
             <option value="">Select total work experience</option>
-            <?php if ($profileExperience !== '' && !in_array($profileExperience, $experienceOptions, true)): ?>
-              <option value="<?= e($profileExperience) ?>" <?= $experienceValue === $profileExperience ? 'selected' : '' ?>>Previously entered: <?= e($profileExperience) ?></option>
-            <?php endif; ?>
             <?php foreach ($experienceOptions as $option): ?>
               <option value="<?= e($option) ?>" <?= $experienceValue === $option ? 'selected' : '' ?>><?= e($option) ?></option>
             <?php endforeach; ?>
