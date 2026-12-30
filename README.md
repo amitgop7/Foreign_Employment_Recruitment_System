@@ -5,8 +5,8 @@ A complete web-based Foreign Employment Recruitment Management System built with
 
 It connects Nepali job seekers (Applicants) with foreign employment vacancies posted by
 Recruiters, with full Administrator oversight, and tracks every applicant's recruitment
-journey from **Application → SHRAM → Medical → Orientation → Work Permit → Contract Paper
-→ E-Visa → Flight**.
+journey from **Application → Medical → Selection / Reject → Contract Paper → Work Permit
+→ Orientation → SHRAM → E-Visa → Flight**.
 
 ---
 
@@ -118,8 +118,8 @@ journey from **Application → SHRAM → Medical → Orientation → Work Permit
 - **Applicant module**: profile (personal info, education, general skills, experience, passport,
   photo), job search & multi-field filtering, online application with document upload,
   duplicate-application prevention.
-- **Application Tracking**: a full visual timeline covering Application Submitted → SHRAM
-  → Medical → Orientation → Work Permit → Contract Paper → E-Visa → Flight, with
+- **Application Tracking**: a full visual timeline covering Application Submitted → Medical
+  → Selection / Reject → Contract Paper → Work Permit → Orientation → SHRAM → E-Visa → Flight, with
   per-stage status, date, remarks and document, and a live progress bar.
 - **Recruiter module**: vacancy CRUD (create/edit/publish/close/delete), selectable qualifications, experience bands and reusable skills, applicant review,
   recruitment-stage updates, dashboard statistics.

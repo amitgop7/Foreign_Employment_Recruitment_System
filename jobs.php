@@ -366,14 +366,7 @@ include __DIR__ . '/includes/header.php';
                 <div class="card job-card h-100 shadow-sm border-0">
 
                   <div class="job-card-img">
-                    <?php if ($job['image']): ?>
-                      <img src="<?= UPLOAD_URL . e($job['image']) ?>"
-                           alt="<?= e($job['job_title']) ?>">
-                    <?php else: ?>
-                      <div class="job-card-img-placeholder">
-                        <i class="bi bi-briefcase"></i>
-                      </div>
-                    <?php endif; ?>
+                    <img src="<?= e(job_image_url($job)) ?>" alt="<?= e($job['job_title']) ?>">
 
                     <span class="badge bg-primary country-badge">
                       <?= e($job['country']) ?>
@@ -470,14 +463,7 @@ include __DIR__ . '/includes/header.php';
               <div class="card job-card h-100 shadow-sm border-0">
 
                 <div class="job-card-img">
-                  <?php if ($job['image']): ?>
-                    <img src="<?= UPLOAD_URL . e($job['image']) ?>"
-                         alt="<?= e($job['job_title']) ?>">
-                  <?php else: ?>
-                    <div class="job-card-img-placeholder">
-                      <i class="bi bi-briefcase"></i>
-                    </div>
-                  <?php endif; ?>
+                  <img src="<?= e(job_image_url($job)) ?>" alt="<?= e($job['job_title']) ?>">
 
                   <span class="badge bg-primary country-badge">
                     <?= e($job['country']) ?>

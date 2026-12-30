@@ -76,6 +76,26 @@
         </div>
       </div>
     </div>
+    <?php if ($stageName === 'Medical'): $sel = selection_status($application['status']); ?>
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stageSelection">
+            <span class="me-2 fw-semibold">Selection / Reject</span>
+            <span class="badge bg-<?= status_badge_class($sel) ?>"><?= e($sel) ?></span>
+          </button>
+        </h2>
+        <div id="stageSelection" class="accordion-collapse collapse" data-bs-parent="#stageAccordion">
+          <div class="accordion-body">
+            <form method="POST" class="d-flex gap-2">
+              <?= csrf_field() ?>
+              <input type="hidden" name="update_overall_status" value="1">
+              <button type="submit" name="overall_status" value="selected" class="btn btn-success">Select candidate</button>
+              <button type="submit" name="overall_status" value="rejected" class="btn btn-outline-danger">Reject candidate</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <?php endif; ?>
   <?php endforeach; ?>
 
   <div class="accordion-item">

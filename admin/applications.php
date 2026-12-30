@@ -50,7 +50,7 @@ include __DIR__ . '/../includes/dash_head.php';
   <div class="col-md-2">
     <select name="stage" class="form-select">
       <option value="">All Stages</option>
-      <?php foreach (array_merge(['Application Submitted'], RECRUITMENT_STAGES, ['Flight']) as $s): ?>
+      <?php foreach (pipeline_order() as $s): ?>
         <option value="<?= $s ?>" <?= $stageFilter===$s?'selected':'' ?>><?= $s ?></option>
       <?php endforeach; ?>
     </select>

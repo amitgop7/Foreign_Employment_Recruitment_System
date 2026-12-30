@@ -147,7 +147,49 @@ function unread_notification_count($pdo, $userId) {
 
 /** Full ordered pipeline including virtual first/last stages for the UI */
 function pipeline_order() {
-    return array_merge(['Application Submitted'], RECRUITMENT_STAGES, ['Flight']);
+    $stages = RECRUITMENT_STAGES;
+    // Selection / Reject comes right after Medical. It is not a row in
+    // application_stages: its value comes from applications.status.
+    array_splice($stages, array_search('Medical', $stages) + 1, 0, ['Selection / Reject']);
+    return array_merge(['Application Submitted'], $stages, ['Flight']);
+}
+
+/** Status shown for the Selection / Reject step */
+function selection_status($applicationStatus) {
+    return match ($applicationStatus) {
+        'selected', 'processing', 'completed' => 'Selected',
+        'rejected' => 'Rejected',
+        default => 'Pending',
+    };
+}
+
+/** Uploaded vacancy image, or the built-in picture that fits the job */
+function job_image_url(array $job) {
+    if (!empty($job['image']) && is_file(UPLOAD_DIR . $job['image'])) {
+        return UPLOAD_URL . $job['image'];
+    }
+    $keywords = [
+        'housekeeping' => 'housekeep|room attendant|maid|laundry',
+        'cleaning'     => 'clean|janitor|sweeper',
+        'welder'       => 'weld',
+        'waiter'       => 'waiter|waitress|barista|steward',
+        'cook'         => 'cook|chef|kitchen|baker',
+        'warehouse'    => 'warehouse|store ?keeper|inventory|logistic|packing|loader',
+        'security'     => 'security|guard|watchman',
+        'driver'       => 'driver|driving|delivery|rider',
+        'electrician'  => 'electric',
+        'plumber'      => 'plumb|pipe ?fitter',
+        'construction' => 'construction|mason|labou?r|carpent|scaffold|steel fixer',
+    ];
+    // The job title decides first; category and skills are only a fallback
+    foreach ([$job['job_title'] ?? '', ($job['category'] ?? '') . ' ' . ($job['skills'] ?? '')] as $text) {
+        foreach ($keywords as $name => $pattern) {
+            if (preg_match('/(' . $pattern . ')/i', $text)) {
+                return BASE_URL . 'assets/images/jobs/' . $name . '.svg';
+            }
+        }
+    }
+    return BASE_URL . 'assets/images/jobs/general.svg';
 }
 
 function status_badge_class($status) {
@@ -211,6 +253,9 @@ function process_application_updates($pdo, $applicationId, $applicantUserId, $jo
             $pdo->prepare("UPDATE applications SET status = ? WHERE id = ?")->execute([$status, $applicationId]);
             create_notification($pdo, $applicantUserId, 'Application Status Updated',
                 'Your application for "' . $jobTitle . '" status has been updated to "' . ucfirst($status) . '".', $applicationId);
+            if (in_array($status, ['selected', 'rejected'], true)) {
+                $pdo->prepare("UPDATE applications SET current_stage = 'Selection / Reject' WHERE id = ?")->execute([$applicationId]);
+            }
             set_flash('success', 'Application status updated.');
         }
         return true;

@@ -48,9 +48,7 @@ include __DIR__ . '/includes/header.php';
   <div class="row g-4">
     <div class="col-lg-8">
       <div class="card shadow-sm border-0 mb-4">
-        <?php if ($job['image']): ?>
-          <img src="<?= UPLOAD_URL . e($job['image']) ?>" class="w-100" style="max-height:320px;object-fit:cover" alt="">
-        <?php endif; ?>
+        <img src="<?= e(job_image_url($job)) ?>" class="w-100 job-hero-img" style="max-height:320px;object-fit:cover" alt="<?= e($job['job_title']) ?>">
         <div class="card-body p-4">
           <div class="d-flex flex-wrap gap-2 mb-3">
             <span class="badge bg-primary"><?= e($job['country']) ?></span>
