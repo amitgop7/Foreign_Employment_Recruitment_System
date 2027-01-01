@@ -51,11 +51,14 @@ function stage_is_done($status) {
     return in_array(strtolower($status), ['completed', 'approved', 'passed', 'verified']);
 }
 
-$pipeline = pipeline_order(); // Application Submitted, SHRAM..E-Visa, Flight
+$pipeline = pipeline_order(); // see pipeline_order() in includes/functions.php
 $doneCount = 1; // Application Submitted always done once it exists
 foreach (RECRUITMENT_STAGES as $s) {
     if ($application && stage_is_done($stages[$s]['status'] ?? 'Pending')) $doneCount++;
 }
+$selection = $application ? selection_status($application['status']) : 'Pending';
+if ($selection === 'Selected') $doneCount++;
+$isRejected = $selection === 'Rejected';
 $flightDone = $flight && in_array(strtolower($flight['status']), ['scheduled','completed']);
 if ($flightDone) $doneCount++;
 $progressPct = $application ? (int) round(($doneCount / count($pipeline)) * 100) : 0;
@@ -111,7 +114,7 @@ include __DIR__ . '/../includes/dash_head.php';
           <?php if ($flightDone): ?>
             <div class="alert alert-success"><i class="bi bi-airplane-fill"></i> <strong>Flight Scheduled!</strong>
               Your journey has been finalized. See flight details below.</div>
-          <?php elseif ($doneCount >= count($pipeline) - 1): ?>
+          <?php elseif (!$isRejected && $doneCount >= count($pipeline) - 1): ?>
             <div class="alert alert-info"><i class="bi bi-check2-circle"></i> <strong>Ready for Departure</strong> —
               all recruitment stages are complete. Awaiting flight scheduling.</div>
           <?php endif; ?>
@@ -119,10 +122,13 @@ include __DIR__ . '/../includes/dash_head.php';
           <!-- TIMELINE -->
           <div class="tracker-timeline">
             <?php
-            $timelineStages = array_merge(['Application Submitted'], RECRUITMENT_STAGES, ['Flight']);
-            foreach ($timelineStages as $stageName):
+            $currentShown = false;
+            foreach ($pipeline as $stageName):
                 if ($stageName === 'Application Submitted') {
                     $status = 'Completed'; $date = date('d M Y', strtotime($application['application_date']));
+                    $remarks = null; $doc = null;
+                } elseif ($stageName === 'Selection / Reject') {
+                    $status = $selection; $date = null;
                     $remarks = null; $doc = null;
                 } elseif ($stageName === 'Flight') {
                     $status = $flight['status'] ?? 'Pending';
@@ -135,8 +141,10 @@ include __DIR__ . '/../includes/dash_head.php';
                     $remarks = $row['remarks'] ?? null;
                     $doc = $row['document'] ?? null;
                 }
-                $done = stage_is_done($status) || strtolower($status) === 'scheduled' && $stageName === 'Flight' && $flightDone;
-                $isCurrent = ($application['current_stage'] === $stageName);
+                $done = stage_is_done($status) || $status === 'Selected' || ($stageName === 'Flight' && $flightDone);
+                // The current step is the first unfinished one in pipeline order
+                $isCurrent = !$done && !$currentShown && !$isRejected;
+                if ($isCurrent) $currentShown = true;
                 $dotClass = $done ? 'done' : ($isCurrent ? 'current' : 'pending');
             ?>
               <div class="timeline-step <?= $dotClass ?>" data-bs-toggle="collapse" data-bs-target="#detail-<?= md5($stageName) ?>" role="button">
@@ -148,7 +156,7 @@ include __DIR__ . '/../includes/dash_head.php';
                     <strong><?= e($stageName) ?></strong>
                     <span class="badge bg-<?= status_badge_class($status) ?>"><?= e($status) ?></span>
                   </div>
-                  <div class="small text-muted"><?= $date ? 'Updated: ' . $date : 'Not started yet' ?></div>
+                  <div class="small text-muted"><?= $date ? 'Updated: ' . $date : ($done ? 'Done' : ($status === 'Rejected' ? 'Not selected' : 'Not started yet')) ?></div>
                   <div class="collapse mt-2" id="detail-<?= md5($stageName) ?>">
                     <?php if ($remarks): ?><p class="small mb-1"><strong>Remarks:</strong> <?= e($remarks) ?></p><?php endif; ?>
                     <?php if ($doc): ?><a href="<?= UPLOAD_URL . e($doc) ?>" target="_blank" class="small"><i class="bi bi-paperclip"></i> View Document</a><?php endif; ?>

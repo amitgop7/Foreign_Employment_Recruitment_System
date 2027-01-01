@@ -34,11 +34,7 @@ include __DIR__ . '/../includes/dash_head.php';
             <tr>
               <td>
                 <div class="d-flex align-items-center gap-2">
-                  <?php if ($a['image']): ?>
-                    <img src="<?= UPLOAD_URL . e($a['image']) ?>" style="width:40px;height:40px;object-fit:cover;border-radius:6px">
-                  <?php else: ?>
-                    <div class="job-thumb-placeholder"><i class="bi bi-briefcase"></i></div>
-                  <?php endif; ?>
+                  <img src="<?= e(job_image_url($a)) ?>" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px">
                   <span><?= e($a['job_title']) ?></span>
                 </div>
               </td>

@@ -41,7 +41,7 @@ if (empty($profile['province'])) $missingFields[] = 'Province';
 if (empty($profile['district'])) $missingFields[] = 'District';
 if (empty($profile['municipality'])) $missingFields[] = 'Municipality';
 if (empty($profile['education'])) $missingFields[] = 'Qualification';
-if (empty($profile['skills'])) $missingFields[] = 'Skills';
+// Job-specific skills are collected on the application form, not required in the general profile.
 if (empty($profile['passport_number'])) $missingFields[] = 'Passport Number';
 if (empty($profile['passport_expiry'])) $missingFields[] = 'Passport Expiry';
 
@@ -54,15 +54,24 @@ if (!$profileComplete) {
 }
 
 $errors = [];
+$availableSkills = get_available_skills($pdo);
+$experienceOptions = ['Fresher', 'Less than 1 year', '1–2 years', '3–5 years', 'More than 5 years'];
+$jobExperience = $_POST['job_experience'] ?? '';
+$jobSkills = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    if (!in_array($jobExperience, $experienceOptions, true)) {
+        $errors[] = 'Please select your experience for this job.';
+    }
+    $jobSkills = save_skill_selection($pdo, $_POST['job_skills'] ?? []);
+    if (!$errors) {
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare("INSERT INTO applications (applicant_id, vacancy_id, status, current_stage)
-                                VALUES (?, ?, 'submitted', 'Application Submitted')");
-        $stmt->execute([current_user_id(), $vacancyId]);
+        $stmt = $pdo->prepare("INSERT INTO applications (applicant_id, vacancy_id, job_experience, job_skills, status, current_stage)
+                                VALUES (?, ?, ?, ?, 'submitted', 'Application Submitted')");
+        $stmt->execute([current_user_id(), $vacancyId, $jobExperience, $jobSkills]);
         $applicationId = $pdo->lastInsertId();
 
         ensure_stage_rows($pdo, $applicationId);
@@ -111,8 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(BASE_URL . 'applicant/tracking.php?id=' . $applicationId);
         }
     } catch (Exception $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) $pdo->rollBack();
         $errors[] = 'Something went wrong while submitting your application. Please try again.';
+    }
     }
 }
 
@@ -152,6 +162,32 @@ include __DIR__ . '/includes/header.php';
           <form method="POST" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <input type="hidden" name="vacancy_id" value="<?= $vacancyId ?>">
+
+            <h6 class="fw-bold mb-3">Job-specific Information</h6>
+            <p class="text-muted small">Your answers here are used to assess your suitability for this particular vacancy.</p>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Your experience in this job field *</label>
+                <select name="job_experience" class="form-select" required>
+                  <option value="">Select experience</option>
+                  <?php foreach ($experienceOptions as $option): ?>
+                    <option value="<?= e($option) ?>" <?= $jobExperience === $option ? 'selected' : '' ?>><?= e($option) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Skills relevant to this job</label>
+                <div class="border rounded p-3" style="max-height: 190px; overflow-y: auto;">
+                  <?php foreach ($availableSkills as $index => $skill): ?>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="job_skills[]" id="job-skill-<?= (int) $index ?>" value="<?= e($skill) ?>" <?= in_array($skill, array_map('trim', explode(',', $jobSkills)), true) ? 'checked' : '' ?>>
+                      <label class="form-check-label" for="job-skill-<?= (int) $index ?>"><?= e($skill) ?></label>
+                    </div>
+                  <?php endforeach; ?>
+                </div>
+                <small class="text-muted">Tick all skills you have that are relevant to this job.</small>
+              </div>
+            </div>
 
             <h6 class="fw-bold mb-3">Upload Recruitment Documents</h6>
             <p class="text-muted small">PDF, JPG or PNG only. Max 5MB per file. All documents are kept private and

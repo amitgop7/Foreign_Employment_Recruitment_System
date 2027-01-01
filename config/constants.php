@@ -14,7 +14,7 @@ define('MAX_FILE_SIZE', 5 * 1024 * 1024); // 5 MB
 define('ALLOWED_DOC_TYPES', ['pdf', 'jpg', 'jpeg', 'png']);
 define('ALLOWED_IMG_TYPES', ['jpg', 'jpeg', 'png', 'webp']);
 
-define('RECRUITMENT_STAGES', ['SHRAM', 'Medical', 'Orientation', 'Work Permit', 'Contract Paper', 'E-Visa']);
+define('RECRUITMENT_STAGES', ['Medical', 'Contract Paper', 'Work Permit', 'Orientation', 'SHRAM', 'E-Visa']);
 
 define('SITE_NAME', 'Nepal Foreign Employment Portal');
 

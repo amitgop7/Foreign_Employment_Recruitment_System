@@ -62,16 +62,101 @@ $get = fn($key, $default = '') => e($vac[$key] ?? $default);
 
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Qualification</label>
-    <input type="text" name="qualification" class="form-control" value="<?= $get('qualification') ?>">
+    <select name="qualification" class="form-select">
+      <option value="">No minimum qualification specified</option>
+      <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
+        <option value="<?= e($qualification) ?>" <?= ((($qualification === 'Below SEE') && in_array(($vac['qualification'] ?? ''), ['Below SEE', 'Below SEE / SLC'], true)) || (($qualification === 'SEE / SLC') && in_array(($vac['qualification'] ?? ''), ['SEE / SLC', 'SEE Passed', 'SEE', 'SLC'], true)) || (($qualification === 'Plus Two / Intermediate') && in_array(($vac['qualification'] ?? ''), ['Plus Two / Intermediate', '+2 / Intermediate', 'Plus Two', 'Intermediate'], true)) || (($qualification === 'Bachelor Degree') && in_array(($vac['qualification'] ?? ''), ['Bachelor Degree', 'Bachelor'], true)) || (($qualification === 'Technical/Vocational Certificate') && ($vac['qualification'] ?? '') === 'Technical/Vocational Certificate')) ? 'selected' : '' ?>><?= e($qualification) ?></option>
+      <?php endforeach; ?>
+    </select>
   </div>
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Experience</label>
-    <input type="text" name="experience" class="form-control" placeholder="e.g. 2 years" value="<?= $get('experience') ?>">
+    <select name="experience" class="form-select">
+      <?php foreach (['' => 'No minimum experience', 'Fresher' => 'Fresher (No experience)', 'Less than 1 year' => 'Less than 1 year', '1–2 years' => '1–2 years', '3–5 years' => '3–5 years', 'More than 5 years' => 'More than 5 years'] as $value => $label): ?>
+        <option value="<?= e($value) ?>" <?= ((($value === '1–2 years') && in_array(($vac['experience'] ?? ''), ['1–2 years', '1-2 years', '1 year', '2 years'], true)) || (($value === '3–5 years') && in_array(($vac['experience'] ?? ''), ['3–5 years', '3-5 years', '3 years'], true)) || (($value === 'More than 5 years') && in_array(($vac['experience'] ?? ''), ['More than 5 years', '5+ years'], true)) || (($value === 'Fresher') && in_array(($vac['experience'] ?? ''), ['Fresher', 'No experience'], true)) || (($value === 'Less than 1 year') && ($vac['experience'] ?? '') === 'Less than 1 year') || ($value === '' && empty($vac['experience']))) ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
   </div>
   <div class="col-md-4">
     <label class="form-label small fw-semibold">Required Skills</label>
-    <input type="text" name="skills" class="form-control" value="<?= $get('skills') ?>">
+    <?php
+      $selectedSkillNames = array_filter(array_map('trim', explode(',', (string) ($vac['skills'] ?? ''))));
+      $skillOptions = array_unique(array_merge($availableSkills ?? [], $selectedSkillNames));
+    ?>
+    <div class="border rounded p-3" style="max-height: 190px; overflow-y: auto;" id="vacancy-skill-options">
+      <?php foreach ($skillOptions as $index => $skill): ?>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="skills[]" id="vacancy-skill-<?= (int) $index ?>" value="<?= e($skill) ?>" <?= in_array($skill, $selectedSkillNames, true) ? 'checked' : '' ?>>
+          <label class="form-check-label" for="vacancy-skill-<?= (int) $index ?>"><?= e($skill) ?></label>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <small class="text-muted d-block mt-1">Tick all skills required for this vacancy.</small>
+    <label class="form-label small fw-semibold mt-2" for="new-vacancy-skill">Add a skill</label>
+    <div class="input-group">
+      <input type="text" id="new-vacancy-skill" class="form-control" maxlength="100" placeholder="Type a skill and press Enter">
+      <button type="button" class="btn btn-outline-primary" id="add-vacancy-skill">Add</button>
+    </div>
+    <small class="text-muted">New skills are added to this list and saved for future vacancies when you save the form.</small>
+    <div class="small text-danger mt-1" id="vacancy-skill-error" role="status"></div>
   </div>
+
+  <script>
+  (() => {
+    const input = document.getElementById('new-vacancy-skill');
+    const addButton = document.getElementById('add-vacancy-skill');
+    const list = document.getElementById('vacancy-skill-options');
+    const error = document.getElementById('vacancy-skill-error');
+    if (!input || !addButton || !list) return;
+
+    const addSkill = () => {
+      const name = input.value.trim();
+      error.textContent = '';
+      if (!name) return;
+      if (name.length > 100) {
+        error.textContent = 'A skill name must be 100 characters or fewer.';
+        return;
+      }
+
+      const existing = Array.from(list.querySelectorAll('input[type="checkbox"]'))
+        .find(checkbox => checkbox.value.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.checked = true;
+        input.value = '';
+        input.focus();
+        return;
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'form-check';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'form-check-input';
+      checkbox.name = 'skills[]';
+      checkbox.value = name;
+      checkbox.id = 'vacancy-skill-new-' + Date.now();
+      checkbox.checked = true;
+
+      const label = document.createElement('label');
+      label.className = 'form-check-label';
+      label.htmlFor = checkbox.id;
+      label.textContent = name;
+
+      wrapper.append(checkbox, label);
+      list.appendChild(wrapper);
+      input.value = '';
+      input.focus();
+    };
+
+    addButton.addEventListener('click', addSkill);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addSkill();
+      }
+    });
+  })();
+  </script>
 
   <div class="col-12">
     <label class="form-label small fw-semibold">Job Description</label>

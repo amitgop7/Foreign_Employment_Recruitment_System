@@ -32,7 +32,9 @@ $applicantStmt = $pdo->prepare("
         u.phone,
         ap.education,
         ap.experience,
-        ap.skills
+        ap.skills,
+        a.job_experience,
+        a.job_skills
     FROM applications a
     JOIN users u ON a.applicant_id = u.id
     LEFT JOIN applicants ap ON ap.user_id = u.id

@@ -76,11 +76,7 @@ include __DIR__ . '/includes/header.php';
         <div class="col-md-6 col-lg-4">
           <div class="card job-card h-100 shadow-sm border-0">
             <div class="job-card-img">
-              <?php if ($job['image']): ?>
-                <img src="<?= UPLOAD_URL . e($job['image']) ?>" alt="<?= e($job['job_title']) ?>">
-              <?php else: ?>
-                <div class="job-card-img-placeholder"><i class="bi bi-briefcase"></i></div>
-              <?php endif; ?>
+              <img src="<?= e(job_image_url($job)) ?>" alt="<?= e($job['job_title']) ?>">
               <span class="badge bg-primary country-badge"><?= e($job['country']) ?></span>
             </div>
             <div class="card-body d-flex flex-column">
@@ -137,7 +133,7 @@ include __DIR__ . '/includes/header.php';
         ['bi-person-plus', 'Create Account', 'Register as an applicant in a few minutes.'],
         ['bi-search', 'Find a Job', 'Search and filter verified vacancies by country and role.'],
         ['bi-send-check', 'Apply Online', 'Submit your application and documents securely.'],
-        ['bi-clipboard2-check', 'Complete Recruitment', 'Progress through SHRAM, Medical, Orientation & more.'],
+        ['bi-clipboard2-check', 'Complete Recruitment', 'Progress through Medical, Selection, Contract, Work Permit & more.'],
         ['bi-passport', 'Get Your Visa', 'Work permit, contract and e-visa processed.'],
         ['bi-airplane', 'Fly to Your Destination', 'Departure scheduled — start your new job abroad.'],
       ];
@@ -163,7 +159,7 @@ include __DIR__ . '/includes/header.php';
         <h2 class="fw-bold mb-3">About Nepal Foreign Employment Portal</h2>
         <p class="text-muted">We are a centralized digital platform built to modernize Nepal's foreign employment
           recruitment process. We connect verified recruitment agencies and Gulf employers with Nepali job seekers,
-          while giving every applicant full visibility into their recruitment journey — from SHRAM approval to
+          while giving every applicant full visibility into their recruitment journey — from medical check to
           final departure — replacing paper-based, opaque processes with a transparent online system.</p>
         <ul class="list-unstyled">
           <li class="mb-2"><i class="bi bi-check-circle-fill text-primary"></i> Verified recruiters and employers</li>

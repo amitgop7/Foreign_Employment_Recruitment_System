@@ -4,6 +4,7 @@ require_login('applicant');
 
 $uid = current_user_id();
 $errors = [];
+$experienceOptions = ['Fresher', 'Less than 1 year', '1–2 years', '3–5 years', 'More than 5 years'];
 
 $userStmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $userStmt->execute([$uid]);
@@ -18,6 +19,14 @@ if (!$profile) {
     $profile = $profStmt->fetch();
 }
 
+$availableSkills = get_available_skills($pdo);
+$profileSkills = matching_split_skills($profile['skills'] ?? '');
+// Keep any skills entered before this checkbox update visible and selectable.
+$availableSkills = array_values(array_unique(array_merge($availableSkills, $profileSkills)));
+$selectedProfileSkills = $_POST['skills'] ?? $profileSkills;
+$profileExperience = trim($profile['experience'] ?? '');
+$experienceValue = $_POST['experience'] ?? $profileExperience;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
@@ -29,9 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $province = trim($_POST['province'] ?? '');
     $district = trim($_POST['district'] ?? '');
     $municipality = trim($_POST['municipality'] ?? '');
+    $educationOptions = ['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'];
     $education = trim($_POST['education'] ?? '');
+    if (!in_array($education, $educationOptions, true)) $errors[] = 'Please select a valid highest qualification.';
     $experience = trim($_POST['experience'] ?? '');
-    $skills = trim($_POST['skills'] ?? '');
+    if ($experience !== '' && !in_array($experience, $experienceOptions, true) && $experience !== $profileExperience) {
+        $errors[] = 'Please select a valid work experience range.';
+    }
+    $skills = save_skill_selection($pdo, $_POST['skills'] ?? [], '', true);
     $passportNo = trim($_POST['passport_number'] ?? '');
     $passportExp = $_POST['passport_expiry'] ?: null;
 
@@ -147,15 +161,41 @@ include __DIR__ . '/../includes/dash_head.php';
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label small">Highest Qualification</label>
-          <input type="text" name="education" class="form-control" placeholder="e.g. SEE Passed, Bachelor Degree" value="<?= e($profile['education']) ?>">
+          <select name="education" class="form-select" required>
+            <option value="">Select highest qualification</option>
+            <?php foreach (['Below SEE', 'SEE / SLC', 'Plus Two / Intermediate', 'Bachelor Degree', 'Technical/Vocational Certificate'] as $qualification): ?>
+              <option value="<?= e($qualification) ?>" <?= ($qualification === 'Below SEE' && in_array(($profile['education'] ?? ''), ['Below SEE', 'Below SEE / SLC'], true)) || ($qualification === 'SEE / SLC' && in_array(($profile['education'] ?? ''), ['SEE / SLC', 'SEE Passed', 'SEE', 'SLC'], true)) || ($qualification === 'Plus Two / Intermediate' && in_array(($profile['education'] ?? ''), ['Plus Two / Intermediate', '+2 / Intermediate', 'Plus Two', 'Intermediate'], true)) || ($qualification === 'Bachelor Degree' && in_array(($profile['education'] ?? ''), ['Bachelor Degree', 'Bachelor'], true)) || ($qualification === 'Technical/Vocational Certificate' && in_array(($profile['education'] ?? ''), ['Technical/Vocational Certificate'], true)) ? 'selected' : '' ?>><?= e($qualification) ?></option>
+            <?php endforeach; ?>
+          </select>
         </div>
         <div class="col-md-6">
           <label class="form-label small">Skills</label>
-          <input type="text" name="skills" class="form-control" placeholder="e.g. Welding, Driving, Housekeeping" value="<?= e($profile['skills']) ?>">
+          <div class="border rounded p-3" style="max-height:220px;overflow-y:auto">
+            <?php if (!$availableSkills): ?>
+              <span class="text-muted small">No skills available yet.</span>
+            <?php else: ?>
+              <div class="row g-2">
+                <?php foreach ($availableSkills as $skill): ?>
+                  <div class="col-sm-6">
+                    <label class="form-check">
+                      <input class="form-check-input" type="checkbox" name="skills[]" value="<?= e($skill) ?>" <?= in_array($skill, $selectedProfileSkills, true) ? 'checked' : '' ?>>
+                      <span class="form-check-label"><?= e($skill) ?></span>
+                    </label>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+          <small class="text-muted">Select all skills you have.</small>
         </div>
         <div class="col-12">
           <label class="form-label small">Work Experience</label>
-          <textarea name="experience" class="form-control" rows="3" placeholder="Describe your previous employment"><?= e($profile['experience']) ?></textarea>
+          <select name="experience" class="form-select">
+            <option value="">Select total work experience</option>
+            <?php foreach ($experienceOptions as $option): ?>
+              <option value="<?= e($option) ?>" <?= $experienceValue === $option ? 'selected' : '' ?>><?= e($option) ?></option>
+            <?php endforeach; ?>
+          </select>
         </div>
       </div>
 

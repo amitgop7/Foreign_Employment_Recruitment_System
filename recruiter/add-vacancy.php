@@ -8,6 +8,10 @@ $vac = ['currency' => 'USD', 'employment_type' => 'Full-Time', 'gender_requireme
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
+    $newSkillInput = is_string($_POST['new_skill'] ?? null) ? trim($_POST['new_skill']) : '';
+    if (strlen($newSkillInput) > 100) $errors[] = 'A skill name must be 100 characters or fewer.';
+    $selectedSkills = save_skill_selection($pdo, $_POST['skills'] ?? [], strlen($newSkillInput) <= 100 ? $newSkillInput : '', true);
+
     $vac = [
         'job_title' => trim($_POST['job_title'] ?? ''),
         'country' => trim($_POST['country'] ?? ''),
@@ -19,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'employment_type' => $_POST['employment_type'] ?? 'Full-Time',
         'qualification' => trim($_POST['qualification'] ?? ''),
         'experience' => trim($_POST['experience'] ?? ''),
-        'skills' => trim($_POST['skills'] ?? ''),
+        'skills' => $selectedSkills,
         'description' => trim($_POST['description'] ?? ''),
         'requirements' => trim($_POST['requirements'] ?? ''),
         'working_hours' => trim($_POST['working_hours'] ?? ''),
@@ -66,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $employers = $pdo->query("SELECT * FROM employers ORDER BY company_name")->fetchAll();
+$availableSkills = get_available_skills($pdo);
 
 $pageTitle = 'Add Vacancy';
 $activeMenu = 'add-vacancy';
